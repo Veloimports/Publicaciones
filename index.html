@@ -646,39 +646,46 @@ async function generarTitulosIndependiente(){
 }
  
 // API KEY MANAGEMENT
-function getApiKey(){return localStorage.getItem('velo_api_key')||'';}
+function getApiKey(){
+  try{return localStorage.getItem('velo_api_key')||'';}catch(e){return '';}
+}
  
 function guardarApiKey(){
-  const k=document.getElementById('apiKeyInput')?.value.trim();
-  const errEl=document.getElementById('apiKeyError');
-  if(!k||k.length<20){if(errEl)errEl.textContent='Ingresá una API key válida.';return;}
-  localStorage.setItem('velo_api_key',k);
-  document.getElementById('apiModal').classList.add('hidden');
-  document.querySelector('.api-badge').style.display='block';
+  try{
+    const input=document.getElementById('apiKeyInput');
+    const errEl=document.getElementById('apiKeyError');
+    const k=(input?input.value:'').trim();
+    if(!k||k.length<20){
+      if(errEl)errEl.textContent='Ingresá una API key válida (mínimo 20 caracteres).';
+      return;
+    }
+    localStorage.setItem('velo_api_key',k);
+    const modal=document.getElementById('apiModal');
+    const badge=document.getElementById('apiBadge');
+    if(modal)modal.style.display='none';
+    if(badge)badge.style.display='block';
+  }catch(e){
+    const errEl=document.getElementById('apiKeyError');
+    if(errEl)errEl.textContent='Error al guardar: '+e.message;
+  }
 }
  
 function resetApiKey(){
-  if(confirm('¿Cambiar la API key?')){
+  try{
     localStorage.removeItem('velo_api_key');
-    location.reload();
-  }
-}
- 
-function checkApiKey(){
-  const k=getApiKey();
-  if(!k){
-    document.getElementById('apiModal').classList.remove('hidden');
-    document.querySelector('.api-badge').style.display='none';
-  } else {
-    document.getElementById('apiModal').classList.add('hidden');
-    document.querySelector('.api-badge').style.display='block';
-  }
+    const modal=document.getElementById('apiModal');
+    const badge=document.getElementById('apiBadge');
+    if(modal)modal.style.display='flex';
+    if(badge)badge.style.display='none';
+    const input=document.getElementById('apiKeyInput');
+    if(input)input.value='';
+  }catch(e){}
 }
  
 // Override fetch to always inject API key
 const _origFetch=window.fetch;
 window.fetch=function(url,...args){
-  if(url==='https://api.anthropic.com/v1/messages'){
+  if(typeof url==='string'&&url.includes('anthropic.com')){
     const key=getApiKey();
     if(args[0]&&args[0].headers){
       args[0].headers['x-api-key']=key;
@@ -689,25 +696,45 @@ window.fetch=function(url,...args){
   return _origFetch(url,...args);
 };
  
-window.addEventListener('DOMContentLoaded',checkApiKey);
+document.addEventListener('DOMContentLoaded',function(){
+  // Check API key on load
+  try{
+    const k=localStorage.getItem('velo_api_key')||'';
+    const modal=document.getElementById('apiModal');
+    const badge=document.getElementById('apiBadge');
+    if(k&&k.length>20){
+      if(modal)modal.style.display='none';
+      if(badge)badge.style.display='block';
+    } else {
+      if(modal)modal.style.display='flex';
+      if(badge)badge.style.display='none';
+    }
+  }catch(e){}
+ 
+  // Wire up button with addEventListener instead of onclick
+  const btn=document.getElementById('btnGuardarKey');
+  if(btn)btn.addEventListener('click',guardarApiKey);
+  const input=document.getElementById('apiKeyInput');
+  if(input)input.addEventListener('keydown',function(e){if(e.key==='Enter')guardarApiKey();});
+});
  
 </script>
  
 <!-- API KEY MODAL -->
-<div class="modal-overlay" id="apiModal">
-  <div class="modal-box">
-    <div class="modal-logo">Velo<span>Imports</span></div>
-    <div class="modal-sub">Listing Generator — Configuración inicial</div>
-    <div class="modal-label">Anthropic API Key</div>
-    <input type="password" class="modal-input" id="apiKeyInput" placeholder="sk-ant-api03-..." onkeydown="if(event.key==='Enter')guardarApiKey()">
-    <div id="apiKeyError" style="font-family:DM Mono,monospace;font-size:11px;color:#ff4d4d;margin-bottom:8px;text-align:left;min-height:16px"></div>
-    <div class="modal-hint">
-      Conseguí tu key en <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a><br>
-      Se guarda localmente en tu navegador. No se comparte con nadie.
+<div id="apiModal" style="position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:9999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)">
+  <div style="background:#111;border:1px solid rgba(255,255,255,0.13);border-radius:16px;padding:32px;max-width:420px;width:90%;text-align:center">
+    <div style="font-family:Syne,sans-serif;font-weight:800;font-size:20px;margin-bottom:6px">Velo<span style="color:#c8f04a">Imports</span></div>
+    <div style="font-family:DM Mono,monospace;font-size:11px;color:#555;margin-bottom:24px;letter-spacing:0.04em">Configuración inicial</div>
+    <div style="font-family:DM Mono,monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#555;margin-bottom:6px;text-align:left">Anthropic API Key</div>
+    <input id="apiKeyInput" type="password" placeholder="sk-ant-api03-..." style="width:100%;background:#181818;border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:10px 12px;color:#f0f0f0;font-family:DM Mono,monospace;font-size:13px;outline:none;margin-bottom:6px;display:block">
+    <div id="apiKeyError" style="font-family:DM Mono,monospace;font-size:11px;color:#ff4d4d;margin-bottom:10px;text-align:left;min-height:16px"></div>
+    <div style="font-family:DM Mono,monospace;font-size:10px;color:#555;margin-bottom:20px;text-align:left;line-height:1.6">
+      Conseguí tu key en <a href="https://console.anthropic.com" target="_blank" style="color:#c8f04a">console.anthropic.com</a><br>
+      Se guarda en tu navegador. No se comparte con nadie.
     </div>
-    <button class="btn-primary" onclick="guardarApiKey()">Guardar y continuar ↗</button>
+    <button id="btnGuardarKey" style="width:100%;padding:12px;font-family:Syne,sans-serif;font-size:14px;font-weight:700;cursor:pointer;border-radius:10px;border:none;background:#c8f04a;color:#0a0a0a">Guardar y continuar ↗</button>
   </div>
 </div>
-<div class="api-badge" onclick="resetApiKey()" title="Cambiar API Key">API Key ✓</div>
+<div id="apiBadge" style="display:none;position:fixed;bottom:16px;right:16px;font-family:DM Mono,monospace;font-size:10px;color:#555;border:1px solid rgba(255,255,255,0.1);padding:4px 10px;border-radius:100px;cursor:pointer;z-index:50;background:#111" onclick="resetApiKey()">API Key ✓</div>
 </body>
 </html>
