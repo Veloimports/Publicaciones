@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -128,24 +128,24 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;fon
     <div class="upload-grid">
       <div>
         <div class="slabel">Fotos del proveedor</div>
-        <div class="upload-zone" onclick="document.getElementById('upProd').click()">
-          <input type="file" id="upProd" accept="image/*" multiple style="display:none" onchange="handleFiles(this,'producto')">
+        <label class="upload-zone" for="upProd" style="cursor:pointer">
+          <input type="file" id="upProd" accept="image/*" multiple onchange="handleFiles(this,'producto')" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
           <div class="uz-icon">↑</div>
           <div class="uz-title">Subir fotos</div>
           <div class="uz-sub">JPG, PNG — múltiples ángulos</div>
-        </div>
+        </label>
         <div class="previews" id="prev-producto"></div>
         <div class="analyzed-tag" id="analyzed-producto"></div>
       </div>
       <div>
         <div class="slabel">Referencia de estilo</div>
-        <div class="upload-zone" onclick="document.getElementById('upEstilo').click()">
-          <input type="file" id="upEstilo" accept="image/*" multiple style="display:none" onchange="handleFiles(this,'estilo')">
+        <label class="upload-zone" for="upEstilo" style="cursor:pointer">
+          <input type="file" id="upEstilo" accept="image/*" multiple onchange="handleFiles(this,'estilo')" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none">
           <div class="uz-icon">↑</div>
           <div class="uz-title">Subir referencias</div>
           <div class="uz-sub">Listings que te gustan</div>
           <div class="uz-opt">opcional</div>
-        </div>
+        </label>
         <div class="previews" id="prev-estilo"></div>
       </div>
     </div>
