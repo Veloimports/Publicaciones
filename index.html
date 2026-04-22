@@ -92,7 +92,7 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;fon
 .error-box{color:var(--danger);font-size:12px;padding:9px 12px;background:var(--danger2);border-radius:8px;margin-top:9px;font-family:'DM Mono',monospace;border:1px solid rgba(255,77,77,0.2)}
 .kw-note{background:var(--bg2);border:1px solid var(--border);border-radius:9px;padding:12px 14px;margin-bottom:16px;font-family:'DM Mono',monospace;font-size:11px;color:var(--text3);line-height:1.6}
 .kw-note strong{color:var(--accent);font-weight:500}
- 
+
 /* API KEY MODAL */
 .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:1000;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
 .modal-overlay.hidden{display:none}
@@ -109,12 +109,12 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;fon
 </style>
 </head>
 <body>
- 
+
 <div class="header">
   <div class="logo">Velo<span>Imports</span></div>
   <div class="header-badge">Listing Generator v1.0</div>
 </div>
- 
+
 <div class="container main">
   <div class="tabs">
     <button class="tab active" onclick="switchTab('input')">01 — Producto</button>
@@ -122,7 +122,7 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;fon
     <button class="tab" id="tab-titulos" onclick="switchTab('titulos')">03 — Títulos ML</button>
     <button class="tab" onclick="switchTab('historial')">04 — Historial</button>
   </div>
- 
+
   <!-- PANEL INPUT -->
   <div class="panel active" id="panel-input">
     <div class="upload-grid">
@@ -149,7 +149,7 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;fon
         <div class="previews" id="prev-estilo"></div>
       </div>
     </div>
- 
+
     <div class="detail-box">
       <div class="detail-box-title">Detalles del producto</div>
       <div class="field">
@@ -191,7 +191,7 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;fon
         </div>
       </div>
     </div>
- 
+
     <div class="slabel" style="margin-bottom:8px">Imágenes activas</div>
     <div class="detail-box" style="padding:4px 18px">
       <div class="img-toggle"><input type="checkbox" class="toggle-check" checked data-idx="0"><span class="img-num">01</span><span class="img-label">Hero — producto solo, fondo blanco</span></div>
@@ -203,11 +203,11 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;fon
       <div class="img-toggle"><input type="checkbox" class="toggle-check" checked data-idx="6"><span class="img-num">07</span><span class="img-label">Lifestyle argentino</span></div>
       <div class="img-toggle"><input type="checkbox" class="toggle-check" checked data-idx="7"><span class="img-num">08</span><span class="img-label">Contenido del paquete</span></div>
     </div>
- 
+
     <button class="btn-primary" id="btnAnalizar" onclick="analizar()">Analizar y generar prompts ↗</button>
     <div id="input-error"></div>
   </div>
- 
+
   <!-- PANEL PROMPTS -->
   <div class="panel" id="panel-prompts">
     <div id="drive-status"></div>
@@ -216,7 +216,7 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;fon
     <div class="divider"></div>
     <button class="btn-secondary" onclick="switchTab('titulos')">Ir a Títulos ML →</button>
   </div>
- 
+
   <!-- PANEL TITULOS -->
   <div class="panel" id="panel-titulos">
     <div class="detail-box">
@@ -248,13 +248,13 @@ body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;fon
     </div>
     <div id="titulos-list"></div>
   </div>
- 
+
   <!-- PANEL HISTORIAL -->
   <div class="panel" id="panel-historial">
     <div id="historial-list"></div>
   </div>
 </div>
- 
+
 <script>
 const FOLDER_IDS={
   'VeloHealth™':'1VQfqP24VCMRyQfXjKSmqxiWqZ3yxQ_hK',
@@ -264,7 +264,7 @@ const FOLDER_IDS={
   'VeloCare™':'13odIDb-nN-WMbJ7G1ECdqdus6vi2GABH',
   'Velomotor™':'1gSLoWfQvizZwGehmrbD0ok9S8LswzqE9'
 };
- 
+
 const IMAGENES=[
   {idx:0,num:1,nombre:"Hero",desc:"clean white studio background, product perfectly centered and lit, pure white backdrop, no dark elements whatsoever"},
   {idx:1,num:2,nombre:"Problema / Solución",desc:"before/after scene showing the problem the user faces and how the product solves it dramatically, cinematic dark mood"},
@@ -275,18 +275,18 @@ const IMAGENES=[
   {idx:6,num:7,nombre:"Lifestyle argentino",desc:"Argentine-looking person using the product in a real everyday Argentine context, cinematic dark mood, natural and authentic"},
   {idx:7,num:8,nombre:"Contenido del paquete",desc:"all included items laid out neatly on a dark surface with real measurements annotated for each item, overhead or slight angle view"},
 ];
- 
+
 const OPENING="Recreate this exact image in the new format.";
 const CLOSING=s=>`"${s}" in small elegant white text, bottom right corner, minimum 300px from bottom edge. All text in safe zone. 1:1 format, 2160x2160px, 4K resolution, professional commercial editorial style. Cinematic moody dark lighting, photorealistic, no CGI effects.`;
 const CLOSING_HERO=s=>`"${s}" in small elegant white text, bottom right corner, minimum 300px from bottom edge. All text in safe zone. 1:1 format, 2160x2160px, 4K resolution, professional commercial product photography, pure white background, clean studio lighting, photorealistic.`;
- 
+
 let b64={producto:[],estilo:[]};
 let fileNames={producto:[],estilo:[]};
 let moodData=null,imageTexts={},imageRefs={},generatedPrompts={};
 let currentProductName='';
 let _titulos=[];
 let driveSaveTriggered=false;
- 
+
 function switchTab(n){
   document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
@@ -294,7 +294,7 @@ function switchTab(n){
   document.querySelector(`.tab[onclick="switchTab('${n}')"]`)?.classList.add('active');
   if(n==='historial')renderHistorial();
 }
- 
+
 function handleFiles(input,type){
   const prev=document.getElementById('prev-'+type);
   Array.from(input.files).forEach(f=>{
@@ -314,14 +314,14 @@ function handleFiles(input,type){
   });
   input.value='';
 }
- 
+
 function val(id){return document.getElementById(id)?.value.trim()||'';}
 function getActiveIdxs(){return Array.from(document.querySelectorAll('.toggle-check')).filter(c=>c.checked).map(c=>parseInt(c.dataset.idx));}
 function escH(t){return(t||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function getColorDesc(){const n=val('colorNombre');const h=document.getElementById('colorPicker')?.value||'';return n||(h&&h!='#1a1a1a'?h:'');}
 function buildImgParts(arr,label){if(!arr.length)return[];return[{type:'text',text:label},...arr.map(d=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:d}}))];}
 function buildFullPrompt(cuerpo,idx){const s=val('submarca');const c=idx===0?CLOSING_HERO(s):CLOSING(s);return`${OPENING} ${cuerpo} ${c}`;}
- 
+
 async function analizar(){
   const errEl=document.getElementById('input-error');
   const beneficio=val('beneficio'),descManual=val('descManual');
@@ -330,11 +330,11 @@ async function analizar(){
   generatedPrompts={};driveSaveTriggered=false;
   const btn=document.getElementById('btnAnalizar');
   btn.disabled=true;btn.textContent='Analizando...';
- 
+
   const submarca=val('submarca'),colorDesc=getColorDesc(),specs=val('specs'),publico=val('publico');
   const activeIdxs=getActiveIdxs();
   const fotoNombres=fileNames.producto.map((n,i)=>`Foto ${i+1}: ${n}`).join(', ')||'no photos';
- 
+
   const content=[
     ...buildImgParts(b64.producto,'Product photos from supplier (numbered in order):'),
     ...buildImgParts(b64.estilo,'Visual style references:'),
@@ -346,17 +346,17 @@ Benefit: ${beneficio||'infer from photos'}
 Target: ${publico||'infer from product'}
 Photos available: ${fotoNombres}
 Active image indexes: ${JSON.stringify(activeIdxs)}
- 
+
 For each active image provide:
 - texto_propuesto: on-image text in SPANISH (max 8 words, impactful)
 - foto_referencia: which supplier photo number to use in Higgsfield and why (specific and actionable)
- 
+
 Respond ONLY valid JSON no markdown:
 {"producto_descripcion":"exact physical description with correct color","mood":"mood in 2 lines","color_acento":"hex + name","iluminacion":"lighting","escenario":"scene","modelo":"model profile or null","imagenes":[{"idx":0,"texto_propuesto":"...","foto_referencia":"..."}]}`}
   ];
- 
+
   const sys=`Expert art director for Mercado Libre Argentina e-commerce listings. RULES: exact color overrides photos always. idx 0 Hero: pure white background, no dark. idx 1+: cinematic dark mood defined by the specific product. No logos. Text safe zone: never bottom 250px. idx 2 comparison: generic LEFT muted gray label, brand RIGHT bold white with full kit shown, checkmark table, last row always "30 días de garantía". Respond ONLY valid JSON.`;
- 
+
   try{
     const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:2000,system:sys,messages:[{role:"user",content}]})});
     const data=await res.json();
@@ -371,7 +371,7 @@ Respond ONLY valid JSON no markdown:
   }catch(e){errEl.innerHTML=`<div class="error-box">Error: ${e.message}</div>`;}
   btn.disabled=false;btn.textContent='Analizar y generar prompts ↗';
 }
- 
+
 function renderPrompts(activeIdxs){
   const md=document.getElementById('mood-display');
   if(moodData) md.innerHTML=`<div class="mood-box">
@@ -381,7 +381,7 @@ function renderPrompts(activeIdxs){
     <strong>Iluminación:</strong> ${escH(moodData.iluminacion)}<br>
     <strong>Escenario:</strong> ${escH(moodData.escenario)}${moodData.modelo?`<br><strong>Modelo:</strong> ${escH(moodData.modelo)}`:''}
   </div>`;
- 
+
   const list=document.getElementById('prompts-list');list.innerHTML='';
   activeIdxs.forEach(idx=>{
     const img=IMAGENES[idx];
@@ -418,22 +418,22 @@ function renderPrompts(activeIdxs){
     generarPromptIndividual(idx);
   });
 }
- 
+
 async function generarPromptIndividual(idx){
   const outEl=document.getElementById(`prompt-out-${idx}`);
   if(!outEl)return;
   outEl.classList.add('pulse');outEl.textContent='Generando...';
- 
+
   const img=IMAGENES[idx];
   const submarca=val('submarca'),colorDesc=getColorDesc(),specs=val('specs');
   const productoDesc=moodData?.producto_descripcion||val('beneficio');
   const textoImagen=document.getElementById(`texto-${idx}`)?.value||imageTexts[idx]||'';
- 
+
   const content=[
     ...buildImgParts(b64.producto.slice(0,2),'Product photos:'),
     ...buildImgParts(b64.estilo.slice(0,1),'Style reference:'),
     {type:'text',text:`Generate ONLY the middle body of a Higgsfield prompt (no opening phrase, no closing format specs).
- 
+
 Sub-brand: ${submarca}
 Product: ${productoDesc}
 ${colorDesc?'EXACT COLOR (use this, ignore photo color if different): '+colorDesc:''}
@@ -443,10 +443,10 @@ Accent color: ${moodData?.color_acento||''}
 Lighting: ${moodData?.iluminacion||'dramatic side lighting'}
 Scene: ${moodData?.escenario||''}
 ${moodData?.modelo?'Model: '+moodData.modelo:''}
- 
+
 Image ${img.num} — ${img.nombre}: ${img.desc}
 On-image text in SPANISH: "${textoImagen}"
- 
+
 CRITICAL RULES:
 - All prompt in English, except the Spanish on-image text
 - Use exact color specified — do NOT use photo color if different
@@ -454,12 +454,12 @@ CRITICAL RULES:
 - For comparison (img 3): generic LEFT with gray muted label, brand RIGHT with bold white label + full kit, checkmark table below, last row always "30 días de garantía"
 - For features/zones: include specific annotation callouts using the technical specs
 - Be cinematic, specific, and detailed
- 
+
 Respond ONLY the prompt body, plain text, no explanations.`}
   ];
- 
+
   const sys=`Higgsfield AI prompt body generator for Mercado Libre e-commerce listings. Output ONLY the scene description body — no opening phrase, no closing format specs. On-image text always in Spanish. Manual color always overrides photo color. Comparison image: generic left gray, brand right bold white with full kit, checkmark table, last row always "30 días de garantía".`;
- 
+
   try{
     const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:700,system:sys,messages:[{role:"user",content}]})});
     const data=await res.json();
@@ -471,19 +471,19 @@ Respond ONLY the prompt body, plain text, no explanations.`}
   }catch(e){outEl.textContent=`Error: ${e.message}`;}
   outEl.classList.remove('pulse');
 }
- 
+
 function reconstruirPrompt(idx){
   const cuerpo=document.getElementById(`prompt-out-${idx}`)?.textContent||'';
   generatedPrompts[idx]=buildFullPrompt(cuerpo,idx);
 }
- 
+
 async function regenerarImagen(idx){
   driveSaveTriggered=false;
   const t=document.getElementById(`texto-${idx}`)?.value;
   if(t!==undefined)imageTexts[idx]=t;
   await generarPromptIndividual(idx);
 }
- 
+
 function copiarPrompt(idx){
   const full=generatedPrompts[idx]||'';
   if(!full)return;
@@ -492,7 +492,7 @@ function copiarPrompt(idx){
     if(btn){btn.textContent='Copiado ✓';btn.classList.add('copied');setTimeout(()=>{btn.textContent='Copiar prompt';btn.classList.remove('copied');},2000);}
   });
 }
- 
+
 async function triggerDriveSave(){
   if(driveSaveTriggered)return;
   driveSaveTriggered=true;
@@ -503,7 +503,7 @@ async function triggerDriveSave(){
     statusEl.innerHTML=`<div class="drive-banner">✓ Guardado en Drive — <a href="${url}" target="_blank">Abrir archivo ↗</a></div>`;
   }else if(statusEl){statusEl.innerHTML='';}
 }
- 
+
 async function guardarEnDrive(){
   const submarca=val('submarca');
   const folderId=FOLDER_IDS[submarca];
@@ -543,7 +543,7 @@ async function guardarEnDrive(){
   }catch(e){console.error('Drive error:',e);}
   return null;
 }
- 
+
 function saveHistory(nombre,submarca,url){
   try{
     const h=JSON.parse(localStorage.getItem('velo_history')||'[]');
@@ -551,7 +551,7 @@ function saveHistory(nombre,submarca,url){
     localStorage.setItem('velo_history',JSON.stringify(h.slice(0,50)));
   }catch(e){}
 }
- 
+
 function renderHistorial(){
   const list=document.getElementById('historial-list');
   try{
@@ -566,24 +566,24 @@ function renderHistorial(){
     });
   }catch(e){list.innerHTML='<div class="error-box">Error cargando historial.</div>';}
 }
- 
+
 async function renderTitulos(){
   const list=document.getElementById('titulos-list');
   list.innerHTML='<div style="font-family:\'DM Mono\',monospace;font-size:11px;color:var(--text3);padding:8px 0">Generando títulos...</div>';
   const submarca=val('submarca'),beneficio=val('beneficio');
   const productoDesc=moodData?.producto_descripcion||beneficio||val('descManual');
- 
+
   const content=[
     ...buildImgParts(b64.producto.slice(0,1),'Product photo:'),
     {type:'text',text:`Product: ${productoDesc}
 Sub-brand: ${submarca}
- 
+
 Generate 3 optimized Mercado Libre Argentina titles based on the product. ONLY JSON no markdown:
 {"titulos":[{"variante":1,"keyword_primaria":"...","titulo":"...","chars":0}]}`}
   ];
- 
+
   const sys=`SEO expert for Mercado Libre Argentina. RULES: max 60 chars, descriptive keyword first, no punctuation, no unnecessary caps, no filler words like "excelente" or "increible", 3 variants with different primary keywords. ONLY JSON.`;
- 
+
   try{
     const res=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:600,system:sys,messages:[{role:"user",content}]})});
     const data=await res.json();
@@ -606,14 +606,14 @@ Generate 3 optimized Mercado Libre Argentina titles based on the product. ONLY J
     });
   }catch(e){list.innerHTML=`<div class="error-box">Error: ${e.message}</div>`;}
 }
- 
+
 function copiarTexto(btn,text){
   navigator.clipboard.writeText(text).then(()=>{
     btn.textContent='Copiado ✓';btn.classList.add('copied');
     setTimeout(()=>{btn.textContent='Copiar';btn.classList.remove('copied');},2000);
   });
 }
- 
+
 async function generarTitulosIndependiente(){
   const list=document.getElementById('titulos-list');
   const btn=document.getElementById('btnTitulos');
@@ -644,45 +644,10 @@ async function generarTitulosIndependiente(){
   }catch(e){list.innerHTML='<div class="error-box">Error: '+e.message+'</div>';}
   btn.disabled=false;btn.textContent='Generar títulos ↗';
 }
- 
-// API KEY MANAGEMENT
-function getApiKey(){
-  try{return localStorage.getItem('velo_api_key')||'';}catch(e){return '';}
-}
- 
-function guardarApiKey(){
-  try{
-    const input=document.getElementById('apiKeyInput');
-    const errEl=document.getElementById('apiKeyError');
-    const k=(input?input.value:'').trim();
-    if(!k||k.length<20){
-      if(errEl)errEl.textContent='Ingresá una API key válida (mínimo 20 caracteres).';
-      return;
-    }
-    localStorage.setItem('velo_api_key',k);
-    const modal=document.getElementById('apiModal');
-    const badge=document.getElementById('apiBadge');
-    if(modal)modal.style.display='none';
-    if(badge)badge.style.display='block';
-  }catch(e){
-    const errEl=document.getElementById('apiKeyError');
-    if(errEl)errEl.textContent='Error al guardar: '+e.message;
-  }
-}
- 
-function resetApiKey(){
-  try{
-    localStorage.removeItem('velo_api_key');
-    const modal=document.getElementById('apiModal');
-    const badge=document.getElementById('apiBadge');
-    if(modal)modal.style.display='flex';
-    if(badge)badge.style.display='none';
-    const input=document.getElementById('apiKeyInput');
-    if(input)input.value='';
-  }catch(e){}
-}
- 
-// Override fetch to always inject API key
+
+// API KEY — hardcoded
+function getApiKey(){return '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';}
+// Override fetch to inject API key
 const _origFetch=window.fetch;
 window.fetch=function(url,...args){
   if(typeof url==='string'&&url.includes('anthropic.com')){
@@ -695,46 +660,10 @@ window.fetch=function(url,...args){
   }
   return _origFetch(url,...args);
 };
- 
-document.addEventListener('DOMContentLoaded',function(){
-  // Check API key on load
-  try{
-    const k=localStorage.getItem('velo_api_key')||'';
-    const modal=document.getElementById('apiModal');
-    const badge=document.getElementById('apiBadge');
-    if(k&&k.length>20){
-      if(modal)modal.style.display='none';
-      if(badge)badge.style.display='block';
-    } else {
-      if(modal)modal.style.display='flex';
-      if(badge)badge.style.display='none';
-    }
-  }catch(e){}
- 
-  // Wire up button with addEventListener instead of onclick
-  const btn=document.getElementById('btnGuardarKey');
-  if(btn)btn.addEventListener('click',guardarApiKey);
-  const input=document.getElementById('apiKeyInput');
-  if(input)input.addEventListener('keydown',function(e){if(e.key==='Enter')guardarApiKey();});
 });
- 
+
 </script>
- 
-<!-- API KEY MODAL -->
-<div id="apiModal" style="position:fixed;inset:0;background:rgba(0,0,0,0.88);z-index:9999;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)">
-  <div style="background:#111;border:1px solid rgba(255,255,255,0.13);border-radius:16px;padding:32px;max-width:420px;width:90%;text-align:center">
-    <div style="font-family:Syne,sans-serif;font-weight:800;font-size:20px;margin-bottom:6px">Velo<span style="color:#c8f04a">Imports</span></div>
-    <div style="font-family:DM Mono,monospace;font-size:11px;color:#555;margin-bottom:24px;letter-spacing:0.04em">Configuración inicial</div>
-    <div style="font-family:DM Mono,monospace;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:#555;margin-bottom:6px;text-align:left">Anthropic API Key</div>
-    <input id="apiKeyInput" type="password" placeholder="sk-ant-api03-..." style="width:100%;background:#181818;border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:10px 12px;color:#f0f0f0;font-family:DM Mono,monospace;font-size:13px;outline:none;margin-bottom:6px;display:block">
-    <div id="apiKeyError" style="font-family:DM Mono,monospace;font-size:11px;color:#ff4d4d;margin-bottom:10px;text-align:left;min-height:16px"></div>
-    <div style="font-family:DM Mono,monospace;font-size:10px;color:#555;margin-bottom:20px;text-align:left;line-height:1.6">
-      Conseguí tu key en <a href="https://console.anthropic.com" target="_blank" style="color:#c8f04a">console.anthropic.com</a><br>
-      Se guarda en tu navegador. No se comparte con nadie.
-    </div>
-    <button id="btnGuardarKey" style="width:100%;padding:12px;font-family:Syne,sans-serif;font-size:14px;font-weight:700;cursor:pointer;border-radius:10px;border:none;background:#c8f04a;color:#0a0a0a">Guardar y continuar ↗</button>
-  </div>
-</div>
-<div id="apiBadge" style="display:none;position:fixed;bottom:16px;right:16px;font-family:DM Mono,monospace;font-size:10px;color:#555;border:1px solid rgba(255,255,255,0.1);padding:4px 10px;border-radius:100px;cursor:pointer;z-index:50;background:#111" onclick="resetApiKey()">API Key ✓</div>
+
+
 </body>
 </html>
